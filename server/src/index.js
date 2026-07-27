@@ -23,12 +23,27 @@ app.use('/api/playlists', playlistRoutes);
 app.use('/api/songs', songRoutes);
 app.use('/api/favorites', favoriteRoutes);
 
+// Root Welcome Endpoint (Fixes "Cannot GET /" error)
+app.get('/', (req, res) => {
+  res.json({
+    status: 'ok',
+    message: '🎵 Welcome to Music Playlist Manager REST API',
+    endpoints: {
+      health: '/api/health',
+      auth: '/api/auth',
+      playlists: '/api/playlists',
+      songs: '/api/songs',
+      favorites: '/api/favorites',
+    },
+  });
+});
+
 // Basic Health Check Endpoint
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     message: 'Music Playlist Manager API is running smoothly',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 });
 
@@ -36,7 +51,7 @@ app.get('/api/health', (req, res) => {
 app.use((err, req, res, next) => {
   console.error('Unhandled Server Error:', err);
   res.status(err.status || 500).json({
-    error: err.message || 'Internal Server Error'
+    error: err.message || 'Internal Server Error',
   });
 });
 

@@ -1,7 +1,12 @@
 import axios from 'axios';
 
+// Use production API URL if VITE_API_URL env variable is defined, fallback to relative /api for local dev proxy
+const baseURL = import.meta.env.VITE_API_URL
+  ? `${import.meta.env.VITE_API_URL.replace(/\/$/, '')}/api`
+  : '/api';
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -26,7 +31,6 @@ api.interceptors.response.use(
     if (error.response && error.response.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      // Dispatch custom session expiry event if needed
       window.dispatchEvent(new Event('auth-session-expired'));
     }
     return Promise.reject(error);
