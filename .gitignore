@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment Variables
+.env
+.env.local
+.env.*.local
+
+# Build Outputs
+dist/
+build/
+
+# SQLite Database
+*.db
+*.db-journal
+
+# IDE & OS Files
+.DS_Store
+.vscode/
+.idea/

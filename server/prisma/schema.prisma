@@ -1,0 +1,81 @@
+// Prisma schema for Spotify-inspired Music Playlist Manager
+// Database provider: SQLite (dev.db)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// User model for authentication and playlist ownership
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String   // Hashed with bcryptjs
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  playlists Playlist[]
+  favorites FavoriteSong[]
+}
+
+// Playlist model created and owned by a User
+model Playlist {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  coverUrl    String?
+  isPublic    Boolean  @default(true)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  songs PlaylistSong[]
+}
+
+// Song model representing audio tracks in the library
+model Song {
+  id        String   @id @default(uuid())
+  title     String
+  artist    String
+  album     String?
+  duration  Int      // Duration in seconds (e.g., 215 = 3m 35s)
+  coverUrl  String?
+  audioUrl  String   // Streamable audio URL or path
+  genre     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  playlists   PlaylistSong[]
+  favoritedBy FavoriteSong[]
+}
+
+// PlaylistSong junction table for many-to-many relation between Playlist and Song with track ordering
+model PlaylistSong {
+  id         String   @id @default(uuid())
+  playlistId String
+  playlist   Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  songId     String
+  song       Song     @relation(fields: [songId], references: [id], onDelete: Cascade)
+  order      Int      @default(0) // Track position inside the playlist
+  addedAt    DateTime @default(now())
+
+  @@unique([playlistId, songId])
+}
+
+// FavoriteSong junction table tracking user's liked/favorited songs
+model FavoriteSong {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  songId    String
+  song      Song     @relation(fields: [songId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, songId])
+}
